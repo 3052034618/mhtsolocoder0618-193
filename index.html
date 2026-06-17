@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CRM 销售线索管理系统</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">CRM</div>
+        <span class="logo-text">销售管理</span>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="kanban">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          <span>线索看板</span>
+        </a>
+        <a href="#" class="nav-item" data-page="analytics">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+          <span>数据分析</span>
+        </a>
+        <a href="#" class="nav-item" data-page="customers">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>客户档案</span>
+        </a>
+        <a href="#" class="nav-item" data-page="targets">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>销售目标</span>
+        </a>
+        <a href="#" class="nav-item" data-page="notifications">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>通知中心</span>
+          <span class="notification-badge" id="nav-notification-badge">0</span>
+        </a>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <div class="user-avatar">张</div>
+          <div class="user-detail">
+            <div class="user-name">张经理</div>
+            <div class="user-role">销售经理</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <section id="kanban-page" class="page active">
+        <div class="page-header">
+          <h1>线索看板</h1>
+          <div class="header-actions">
+            <div class="filter-group">
+              <select id="filter-source" class="filter-select">
+                <option value="">全部来源</option>
+                <option value="website">官网表单</option>
+                <option value="exhibition">展会</option>
+                <option value="referral">转介绍</option>
+              </select>
+              <select id="filter-owner" class="filter-select">
+                <option value="">全部销售</option>
+              </select>
+              <select id="filter-cooling" class="filter-select">
+                <option value="">全部状态</option>
+                <option value="cooling">已冷却</option>
+                <option value="active">活跃</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="btn-add-lead">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              新增线索
+            </button>
+          </div>
+        </div>
+        <div class="kanban-board" id="kanban-board">
+          <div class="kanban-column" data-stage="initial_contact">
+            <div class="column-header">
+              <div class="column-title">
+                <span class="stage-dot dot-initial"></span>
+                初步接触
+                <span class="column-count" id="count-initial_contact">0</span>
+              </div>
+            </div>
+            <div class="column-body" id="col-initial_contact"></div>
+          </div>
+          <div class="kanban-column" data-stage="need_confirmation">
+            <div class="column-header">
+              <div class="column-title">
+                <span class="stage-dot dot-need"></span>
+                需求确认
+                <span class="column-count" id="count-need_confirmation">0</span>
+              </div>
+            </div>
+            <div class="column-body" id="col-need_confirmation"></div>
+          </div>
+          <div class="kanban-column" data-stage="proposal">
+            <div class="column-header">
+              <div class="column-title">
+                <span class="stage-dot dot-proposal"></span>
+                方案报价
+                <span class="column-count" id="count-proposal">0</span>
+              </div>
+            </div>
+            <div class="column-body" id="col-proposal"></div>
+          </div>
+          <div class="kanban-column" data-stage="negotiation">
+            <div class="column-header">
+              <div class="column-title">
+                <span class="stage-dot dot-negotiation"></span>
+                谈判
+                <span class="column-count" id="count-negotiation">0</span>
+              </div>
+            </div>
+            <div class="column-body" id="col-negotiation"></div>
+          </div>
+          <div class="kanban-column" data-stage="closed_won">
+            <div class="column-header">
+              <div class="column-title">
+                <span class="stage-dot dot-won"></span>
+                成交
+                <span class="column-count" id="count-closed_won">0</span>
+              </div>
+            </div>
+            <div class="column-body" id="col-closed_won"></div>
+          </div>
+          <div class="kanban-column column-lost" data-stage="closed_lost">
+            <div class="column-header">
+              <div class="column-title">
+                <span class="stage-dot dot-lost"></span>
+                流失
+                <span class="column-count" id="count-closed_lost">0</span>
+              </div>
+            </div>
+            <div class="column-body" id="col-closed_lost"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="analytics-page" class="page">
+        <div class="page-header">
+          <h1>数据分析</h1>
+          <div class="header-actions">
+            <select id="analytics-period" class="filter-select">
+              <option value="7">近7天</option>
+              <option value="30" selected>近30天</option>
+              <option value="90">近90天</option>
+              <option value="365">近一年</option>
+            </select>
+            <select id="analytics-owner" class="filter-select">
+              <option value="">全团队</option>
+            </select>
+          </div>
+        </div>
+        <div class="analytics-grid">
+          <div class="stat-cards">
+            <div class="stat-card">
+              <div class="stat-label">总线索数</div>
+              <div class="stat-value" id="stat-total-leads">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">成交数</div>
+              <div class="stat-value" id="stat-closed-won">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">总转化率</div>
+              <div class="stat-value" id="stat-conversion-rate">0%</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">平均成交周期</div>
+              <div class="stat-value" id="stat-avg-cycle">0天</div>
+            </div>
+          </div>
+          <div class="chart-container">
+            <div class="chart-card">
+              <h3>线索漏斗转化率</h3>
+              <canvas id="funnel-chart" width="600" height="350"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>各阶段停留时长（天）</h3>
+              <canvas id="dwell-chart" width="600" height="350"></canvas>
+            </div>
+          </div>
+          <div class="chart-container">
+            <div class="chart-card">
+              <h3>成交周期分布</h3>
+              <canvas id="cycle-chart" width="600" height="350"></canvas>
+            </div>
+            <div class="chart-card">
+              <h3>来源渠道转化对比</h3>
+              <canvas id="source-chart" width="600" height="350"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="customers-page" class="page">
+        <div class="page-header">
+          <h1>客户档案</h1>
+          <div class="header-actions">
+            <input type="text" id="customer-search" class="search-input" placeholder="搜索客户...">
+          </div>
+        </div>
+        <div class="table-container">
+          <table class="data-table" id="customers-table">
+            <thead>
+              <tr>
+                <th>客户名称</th>
+                <th>公司</th>
+                <th>电话</th>
+                <th>邮箱</th>
+                <th>来源渠道</th>
+                <th>转化时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="customers-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="targets-page" class="page">
+        <div class="page-header">
+          <h1>销售目标</h1>
+          <div class="header-actions">
+            <button class="btn btn-primary" id="btn-add-target">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              设定目标
+            </button>
+          </div>
+        </div>
+        <div class="targets-grid" id="targets-grid"></div>
+      </section>
+
+      <section id="notifications-page" class="page">
+        <div class="page-header">
+          <h1>通知中心</h1>
+          <div class="header-actions">
+            <button class="btn btn-secondary" id="btn-mark-all-read">全部已读</button>
+          </div>
+        </div>
+        <div class="notifications-list" id="notifications-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-overlay" id="lead-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="lead-modal-title">新增线索</h2>
+        <button class="modal-close" data-close="lead-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="lead-form">
+          <input type="hidden" id="lead-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>客户姓名 <span class="required">*</span></label>
+              <input type="text" id="lead-name" required>
+            </div>
+            <div class="form-group">
+              <label>公司名称</label>
+              <input type="text" id="lead-company">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>电话 <span class="required">*</span></label>
+              <input type="tel" id="lead-phone" required>
+            </div>
+            <div class="form-group">
+              <label>邮箱</label>
+              <input type="email" id="lead-email">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>来源渠道 <span class="required">*</span></label>
+              <select id="lead-source" required>
+                <option value="">请选择</option>
+                <option value="website">官网表单</option>
+                <option value="exhibition">展会</option>
+                <option value="referral">转介绍</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>销售阶段</label>
+              <select id="lead-stage">
+                <option value="initial_contact">初步接触</option>
+                <option value="need_confirmation">需求确认</option>
+                <option value="proposal">方案报价</option>
+                <option value="negotiation">谈判</option>
+                <option value="closed_won">成交</option>
+                <option value="closed_lost">流失</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>预计金额</label>
+              <input type="number" id="lead-value" min="0" step="1000">
+            </div>
+            <div class="form-group">
+              <label>负责人 <span class="required">*</span></label>
+              <select id="lead-owner" required>
+                <option value="">请选择</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>备注</label>
+            <textarea id="lead-notes" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="lead-modal">取消</button>
+        <button class="btn btn-primary" id="btn-save-lead">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="lead-detail-modal">
+    <div class="modal modal-large">
+      <div class="modal-header">
+        <h2 id="detail-lead-name">线索详情</h2>
+        <button class="modal-close" data-close="lead-detail-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="detail-layout">
+          <div class="detail-info">
+            <div class="detail-section">
+              <h3>基本信息</h3>
+              <div class="detail-grid" id="detail-basic-info"></div>
+            </div>
+            <div class="detail-section">
+              <h3>阶段历史</h3>
+              <div class="stage-history" id="detail-stage-history"></div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-success" id="btn-convert-lead">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                转为客户
+              </button>
+              <button class="btn btn-danger" id="btn-delete-lead">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                删除线索
+              </button>
+            </div>
+          </div>
+          <div class="detail-timeline-section">
+            <div class="timeline-header">
+              <h3>沟通记录</h3>
+              <button class="btn btn-sm btn-primary" id="btn-add-communication">添加记录</button>
+            </div>
+            <div class="timeline" id="detail-timeline"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="communication-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>添加沟通记录</h2>
+        <button class="modal-close" data-close="communication-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="communication-form">
+          <input type="hidden" id="comm-lead-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>沟通方式 <span class="required">*</span></label>
+              <select id="comm-type" required>
+                <option value="">请选择</option>
+                <option value="phone">电话</option>
+                <option value="email">邮件</option>
+                <option value="visit">拜访</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>沟通时间</label>
+              <input type="datetime-local" id="comm-date">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>沟通内容 <span class="required">*</span></label>
+            <textarea id="comm-content" rows="4" required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="communication-modal">取消</button>
+        <button class="btn btn-primary" id="btn-save-communication">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="target-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>设定销售目标</h2>
+        <button class="modal-close" data-close="target-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="target-form">
+          <input type="hidden" id="target-id">
+          <div class="form-row">
+            <div class="form-group">
+              <label>月份 <span class="required">*</span></label>
+              <input type="month" id="target-month" required>
+            </div>
+            <div class="form-group">
+              <label>目标金额（元）<span class="required">*</span></label>
+              <input type="number" id="target-amount" min="0" step="10000" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>负责人</label>
+            <select id="target-owner">
+              <option value="">全团队</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="target-modal">取消</button>
+        <button class="btn btn-primary" id="btn-save-target">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="convert-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>转化确认</h2>
+        <button class="modal-close" data-close="convert-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>确认将线索 <strong id="convert-lead-name"></strong> 转化为正式客户？</p>
+        <p class="text-muted">所有沟通记录将一并迁移至客户档案。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-close="convert-modal">取消</button>
+        <button class="btn btn-success" id="btn-confirm-convert">确认转化</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
